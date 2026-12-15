@@ -2,37 +2,56 @@
 
 **Single-image object relocation with unified geometry and adaptive perspective correction**
 
-Move one masked object in a photograph with a text instruction, a pixel displacement, a scale, and a change in depth. UniPersp uses the same geometric map for depth projection and spatial position encoding. When the object's depth varies reliably across its surface, a bounded correction changes its local shape while preserving the requested global motion on the source mask.
+UniPersp moves a masked object in a photograph. A text instruction describes the edit, and numeric controls specify how far the object moves, how large it appears, and how its depth changes.
 
-**[V1](https://github.com/haizhu12/UniPersp/releases/tag/V1)** provides single-image inference with frozen weights. It takes a 512 × 512 image and an aligned mask and writes one RGB PNG. You can provide metric depth or estimate it from the source. No target photograph, clean background plate, or additional training is required.
+[Results](#qualitative-results) · [Framework](#framework) · [Quick check](#quick-check) · [Installation](#installation) · [Model assets](#model-assets) · [Run an edit](#run-an-edit) · [Validation](#validation) · [Troubleshooting](#troubleshooting)
 
-[Quick check](#quick-check) · [Installation](#installation) · [Model assets](#model-assets) · [Run an edit](#run-an-edit) · [Method](#method) · [Validation](#validation) · [Troubleshooting](#troubleshooting)
+## Qualitative results
 
-```mermaid
-flowchart TB
-    S["Image and mask"] --> C["Image and prompt encoding"]
-    P["Text instruction"] --> C
-    S --> D["Source depth and mask"]
-    U["Motion controls"] --> G["Global motion"]
-    D --> G
-    U --> R["Adaptive perspective residual"]
-    D --> R
-    G --> T["Shared transform"]
-    R --> T
-    T --> Z["Depth projection and visibility"]
-    D --> Z
-    U --> Z
-    T --> W["Continuous token positions"]
-    Z --> A["Depth at token locations"]
-    W --> A
-    C --> F["Frozen diffusion transformer"]
-    Z --> F
-    W --> F
-    A --> F
-    F --> O["Edited image"]
-```
+<table>
+  <thead>
+    <tr>
+      <th width="25%" align="center">Source</th>
+      <th width="25%" align="center">UniPersp</th>
+      <th width="25%" align="center">Source</th>
+      <th width="25%" align="center">UniPersp</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="figures/078-frame-source.png" alt="Wooden frame on the left of a sunlit table, with a toy on the right"></td>
+      <td><img src="figures/078-frame-unipersp.png" alt="The frame has moved to the right and is partly hidden by the toy"></td>
+      <td><img src="figures/144-bust-source.png" alt="Dark bust partly hidden behind the left side of a white plant pot"></td>
+      <td><img src="figures/144-bust-unipersp.png" alt="The bust is larger and stands in front of the pot on the right"></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center">Frame behind the toy · 1.00×</td>
+      <td colspan="2" align="center">Bust in front of the plant · 1.18×</td>
+    </tr>
+    <tr>
+      <td><img src="figures/090-tripod-source.png" alt="Flexible tripod on the left side of a yellow table"></td>
+      <td><img src="figures/090-tripod-unipersp.png" alt="The tripod appears larger on the right side of the table"></td>
+      <td><img src="figures/174-dish-source.png" alt="Small strawberry dish on the right of a red bottle"></td>
+      <td><img src="figures/174-dish-unipersp.png" alt="The dish appears smaller and is partly hidden to the left of the bottle"></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center">Tripod moved right · 1.20×</td>
+      <td colspan="2" align="center">Dish behind the bottle · 0.68×</td>
+    </tr>
+  </tbody>
+</table>
+
+These four examples come from [ObjMove-A](https://huggingface.co/datasets/Andyx/ObjectMover-Benchmark) (078, 144, 090, 174). Each pair shows the original photograph and the full model’s output at 512 × 512 pixels. Multipliers indicate the requested scale. All four edits used seed 123 and 40 sampling steps.
+
+## Framework
+
+![UniPersp architecture showing how a shared geometric transform guides depth projection and token placement, with reliability-guided perspective correction](figures/unipersp.png)
+
+**Figure 1. UniPersp for single-image object relocation.** The input and output show ObjMove-A sample 107.
 
 ## Quick check
+
+**[V1](https://github.com/haizhu12/UniPersp/releases/tag/V1)** provides single-image inference with frozen weights. It takes a 512 × 512 image and an aligned mask and writes one RGB PNG. You can provide metric depth or estimate it from the source. No target photograph, clean background plate, or additional training is required.
 
 Clone the tagged version. Run the examples in PowerShell from the checkout root. Use an account with access to the repository.
 
@@ -206,50 +225,9 @@ The program prints the perspective decision before loading the editor, reports p
 
 At least one of `--dx` and `--dy` must be nonzero. Fractional translations are supported. Scale and depth are independent controls. For example, `--dz 0.4` changes depth ordering and the perspective estimate. Use `--scale` separately to request a smaller projected size. Choose a depth change that keeps the object in front of the camera.
 
-## Method
-
-### One map for pixels and tokens
-
-For a source foreground pixel $p$, let $c$ be the center of the mask's bounding box, $\mu$ its pixel centroid, $t=(\Delta x,\Delta y)^\top$ the requested displacement, and $s$ the scale. The editor constructs one affine map before sampling.
-
-$$
-T(p)=c+t+s(p-c)+L(p-\mu).
-$$
-
-The first three terms describe the global motion. The last term is the local correction, anchored at the mask centroid. These centers differ on asymmetric masks.
-
-- **Depth projection.** The editor fills the vacated region in the source depth map, inverse-samples the object mask and depth with $T^{-1}$, adds $\Delta z$, and keeps the nearer surface. It blends the projected boundary and normalizes the depth field for the transformer.
-- **Token placement.** On the $32\times32$ grid, token $u$ has pixel center $16u+7.5$ on each axis. The forward map sends that center to a continuous target location. UniPersp computes rotary position embedding (RoPE) phases there and bilinearly samples the source token's depth at the same location. The spatial phases also update on selected mask tokens.
-
-### Reliability-guided perspective correction
-
-Six iterations of robust weighted least squares fit $Z(p)\approx Z_0+g^\top(p-c)$ on the foreground. The first-order perspective displacement depends jointly on the requested motion and the object's depth gradient.
-
-$$
-J_0=-\frac{t g^\top}{Z_0+\Delta z},\qquad
-R_g=\frac{e_s^2}{e_s^2+e_r^2+e_u^2}.
-$$
-
-Here $e_s$ measures the root-mean-square displacement, $e_r$ converts depth residuals into pixel units, and $e_u$ measures the change across four fits that each omit one spatial quadrant. The reliability score controls the correction strength. It is not a probability of editing success.
-
-The candidate $W=aJ_0$ uses a gain capped at $0.5R_g$. A relative strain limit of $0.15$ and an 8-pixel maximum residual displacement further bound the candidate. An unreliable fit or a candidate RMS below one pixel gives $L=0$, preserving the global edit.
-
-For $q=p-\mu$ and source foreground $M$, the model removes the component of the candidate displacement parallel to uniform scaling and reapplies the bounds with a scalar $\eta$.
-
-$$
-\rho^\star=\frac{\sum_{p\in M}q^\top Wq}{\sum_{p\in M}q^\top q},
-\qquad L=\eta(W-\rho^\star I).
-$$
-
-The resulting residual has zero mean and is orthogonal to uniform scaling over the full source foreground. This preserves the least-squares translation and scale before rasterization, clipping, and occlusion. Generated pixels may still depart from the requested geometry.
-
-### Sampling
-
-The source image and mask condition both the text and empty-prompt passes. The transformer uses the projected depth field for all **40 steps**. It updates selected spatial positions during the **first 20 steps**. Classifier-free guidance uses a scale of **4.0**. The model decodes the final latent once.
-
 ## Validation
 
-The CPU check above has an analytic solution. On the sloped square, the residual matrix is $\mathrm{diag}(1/32,-1/32)$. On flat depth it vanishes.
+The CPU check verifies the expected affine map on a sloped square and confirms that a flat depth map preserves the requested translation.
 
 The V1 geometry port was also checked against the full research implementation on 18 real-image inputs. The affine maps, projected support, depth fields, token grids, and sampled embedding updates agreed for all 18 inputs. The correction was enabled for 6 cases and fell back to the global map for 12. These comparisons measure consistency between implementations. They do not measure image quality.
 
@@ -260,7 +238,7 @@ On an RTX 4090, the V1 command-line editor processed ObjMove-A sample 107 with a
 - V1 handles one object at a time. It supports translation and scale with a local first-order correction. It has no independent rotation or camera control.
 - Thin parts can disappear when the mask is sampled on the token grid. Occlusion boundaries, large viewpoint changes, reflections, and previously hidden surfaces remain difficult.
 - A single plane cannot describe every face of a complex object. The reliability test can suppress a useful correction or retain an imperfect one.
-- This checkout contains the inference implementation. Training code, benchmark data, machine-specific configuration, weights, and experiment archives are excluded.
+- This checkout includes inference code and selected examples. Training code, the complete benchmark, machine-specific configuration, model weights, and experiment archives are excluded.
 
 ## Troubleshooting
 
@@ -285,6 +263,7 @@ On an RTX 4090, the V1 command-line editor processed ObjMove-A sample 107 with a
 | [runtime.py](runtime.py) | Asset resolution, model loading, LoRA attachment, and weight streaming |
 | [inference.py](inference.py) | Image and prompt conditioning, guided denoising, and decoding |
 | [requirements.txt](requirements.txt) | Python package requirements |
+| [figures/](figures/) | Paper overview and unmodified source and output images for the gallery |
 
 ## Acknowledgments
 

@@ -1,4 +1,4 @@
-# Keep all local assets, inputs and generated files out of the release.
+# Track only the inference files, documentation and selected figures.
 /*
 !/.gitignore
 !/README.md
@@ -7,3 +7,15 @@
 !/runtime.py
 !/inference.py
 !/geometry.py
+
+!/figures/
+/figures/*
+!/figures/078-frame-source.png
+!/figures/078-frame-unipersp.png
+!/figures/090-tripod-source.png
+!/figures/090-tripod-unipersp.png
+!/figures/144-bust-source.png
+!/figures/144-bust-unipersp.png
+!/figures/174-dish-source.png
+!/figures/174-dish-unipersp.png
+!/figures/unipersp.png
