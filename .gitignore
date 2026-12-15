@@ -1,0 +1,9 @@
+# Keep all local assets, inputs and generated files out of the release.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/unipersp.py
+!/runtime.py
+!/inference.py
+!/geometry.py

@@ -1,0 +1,22 @@
+# Python 3.12. Install the matching CUDA builds of the first two packages.
+torch==2.11.0
+torchvision==0.26.0
+numpy==2.4.4
+opencv-python==4.13.0.92
+Pillow==12.2.0
+scipy==1.18.1
+transformers==4.57.3
+tokenizers==0.22.2
+huggingface-hub==0.36.0
+accelerate==1.13.0
+safetensors>=0.6.2
+einops==0.8.2
+sentencepiece==0.2.1
+protobuf>=4
+modelscope==1.29.2
+ftfy==6.3.1
+pandas>=2
+peft==0.18.1
+imageio>=2.35
+trimesh>=4.11
+cryptography>=43
