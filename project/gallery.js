@@ -134,24 +134,17 @@ methodToggle.addEventListener("click", () => {
   else methodVideo.pause();
 });
 
-// Start on first view with music. Some browsers only allow muted autoplay.
-async function autoplayMethod() {
+// If the browser blocks autoplay, leave music enabled for the Play button.
+function autoplayMethod() {
   if (!find("reel").paused || !methodVideo.paused || methodVideo.played.length) return;
-  try {
-    await methodVideo.play();
-  } catch (error) {
-    if (error.name !== "NotAllowedError" || methodVideo.muted) return;
-    methodVideo.muted = true;
-    updateMusicButton();
-    try {
-      await methodVideo.play();
-    } catch (retryError) {
-      // If autoplay is entirely disabled, keep sound on for a manual start.
-      if (retryError.name === "NotAllowedError") methodVideo.muted = false;
-      updateMusicButton();
-    }
-  }
+  playMethod();
 }
+
+// Keep the first play request inside the user's Videos click when possible.
+document.querySelector('nav a[href="#method-video"]').addEventListener("click", event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  autoplayMethod();
+});
 
 // Disconnect on any play request to respect a later manual pause.
 if ("IntersectionObserver" in window) {
