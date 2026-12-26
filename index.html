@@ -79,44 +79,14 @@
               </svg>
               <span>Music off</span>
             </button>
-            <a href="project/method.mp4?v=9cca9e0998" download aria-label="Download the method video with music in 1080p"><span>Download </span>MP4 · 1080p</a>
+            <a href="project/method.mp4?v=b19d3a57e2" download aria-label="Download the method video with music in 1080p"><span>Download </span>MP4 · 1080p</a>
           </div>
         </div>
-        <video id="method-reel" width="1920" height="1080" preload="metadata" autoplay muted playsinline controls poster="project/method-cover.jpg" aria-label="How UniPersp moves the abacus box, a 3D illustration with English captions and instrumental music" aria-describedby="method-note">
-          <source src="project/method.mp4?v=9cca9e0998" type="video/mp4">
+        <video id="method-reel" width="1920" height="1080" preload="metadata" autoplay muted playsinline controls poster="project/method-cover.jpg" aria-label="How UniPersp moves the abacus box, a 3D illustration with English captions and instrumental music">
+          <source src="project/method.mp4?v=b19d3a57e2" type="video/mp4">
           <track kind="chapters" label="Method" srclang="en" src="project/method.vtt?v=180s" default>
-          <a href="project/method.mp4?v=9cca9e0998">Download the method walkthrough</a>
+          <a href="project/method.mp4?v=b19d3a57e2">Download the method walkthrough</a>
         </video>
-        <div class="chapters interactive" role="group" aria-label="Jump to a method chapter">
-          <button data-time="0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:00</span> Input</button>
-          <button data-time="38"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:38</span> Projection</button>
-          <button data-time="65"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>01:05</span> Correction</button>
-          <button data-time="89"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>01:29</span> Depth</button>
-          <button data-time="113"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>01:53</span> RoPE</button>
-          <button data-time="153"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>02:33</span> Denoising</button>
-        </div>
-        <p id="method-note">This three-minute walkthrough follows the abacus box in ObjMove-A sample 107. The 3D views illustrate the geometry and data flow. UniPersp computes the edit in the image plane.</p>
-        <details>
-          <summary>Video transcript · 16 chapters</summary>
-          <ol>
-            <li><strong>00:00 · Move the abacus box to the right</strong>Start with one photograph, a mask and an instruction. Where should the box move, and how should its shape change?</li>
-            <li><strong>00:07 · Separate appearance from geometry</strong>The image and the instruction go to the multimodal encoder. The mask selects the object. The depth map describes the visible surfaces.</li>
-            <li><strong>00:16 · From image patches to latent features</strong>A frozen VAE encodes the image and the mask into separate latent grids. The foreground mask selects the tokens that receive spatial updates. Pack the noisy latent, image features and mask features for joint attention.</li>
-            <li><strong>00:29 · Set the position and size</strong>The global map T₀ scales the object about its bounding-box center and translates it. Scale controls image size. A separate depth change controls distance.</li>
-            <li><strong>00:38 · Why depth changes the projected motion</strong>Each surface point projects along a ray through the camera center. Translate the box sideways. Both points move the same distance in 3D. The nearer point moves farther in the image, changing the projected shape.</li>
-            <li><strong>00:53 · Keep only the local shape change</strong>Fit a plane to foreground depth to estimate the local slope. The slope and motion suggest a correction. Its strength depends on reliability. Remove translation and uniform scaling, then bound the remaining deformation.</li>
-            <li><strong>01:05 · Adapt the correction to the depth fit</strong>A reliable depth fit supports a stronger local correction. The residual preserves the mapped centroid and the fitted global scale. As reliability drops, the correction weakens. If the fit fails, only T₀ remains.</li>
-            <li><strong>01:20 · One transform guides both paths</strong>Add the local residual to the global map. An unreliable fit can fall back to T₀. Use the inverse map for depth and the forward map for token positions.</li>
-            <li><strong>01:29 · Trace a target pixel back to the source</strong>For a target pixel p, the inverse map T⁻¹ locates its source position. Read the source depth at that position and add the requested depth change. Keep the nearer of the moved object and the completed background.</li>
-            <li><strong>01:42 · Which surface is visible?</strong>Here the box moves behind part of the white wrapper. At the overlap, the wrapper is closer to the camera than the box. Normalize the visible depths and sample them at token centers to form the field A.</li>
-            <li><strong>01:53 · Keep positions between grid points</strong>Map each selected token center to a continuous target position. For example, four pixels equal a quarter of a 16-pixel token stride. Sample depth and evaluate both rotary phases at that same position.</li>
-            <li><strong>02:04 · Sample depth and evaluate spatial phases</strong>Four neighboring values define a bilinear depth sample at v. As v moves, the four weights change smoothly and still sum to one. The x and y coordinates of v set the two rotary phases directly.</li>
-            <li><strong>02:18 · Bring both controls into attention</strong>The generation grid stays fixed. Selected source and mask tokens get new spatial phases. The source token reads depth and both spatial phases at the same location. These positional encodings rotate queries and keys inside the frozen transformer.</li>
-            <li><strong>02:33 · Guide the denoising process</strong>At every step, the generation and source segments receive depth information. Selected source and mask tokens use updated spatial phases for the first 20 steps. After step 20 the spatial updates stop. Depth guidance continues to step 40.</li>
-            <li><strong>02:45 · From the final latent to the edited image</strong>Each Euler step refines the noisy latent. The geometric map stays fixed. The frozen VAE decoder converts the final latent into the edited image.</li>
-            <li><strong>02:53 · The edited image</strong>The box moves to the right, partly behind the white wrapper. The same map guides where the object appears and how it interacts with the scene.</li>
-          </ol>
-        </details>
       </div>
     </section>
     <section id="video" class="video">
