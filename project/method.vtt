@@ -16,34 +16,52 @@ Set the position and size
 Why depth changes the projected motion
 
 00:00:53.000 --> 00:01:05.000
-Keep only the local shape change
+From a depth gradient to local motion
 
-00:01:05.000 --> 00:01:20.000
-Adapt the correction to the depth fit
+00:01:05.000 --> 00:01:17.000
+How stable is the depth fit?
 
-00:01:20.000 --> 00:01:29.000
+00:01:17.000 --> 00:01:27.000
+How much correction should we apply?
+
+00:01:27.000 --> 00:01:42.000
+Preserve the requested position and scale
+
+00:01:42.000 --> 00:01:51.000
 One transform guides both paths
 
-00:01:29.000 --> 00:01:42.000
+00:01:51.000 --> 00:02:04.000
 Trace a target pixel back to the source
 
-00:01:42.000 --> 00:01:53.000
+00:02:04.000 --> 00:02:15.000
 Which surface is visible?
 
-00:01:53.000 --> 00:02:04.000
-Keep positions between grid points
+00:02:15.000 --> 00:02:23.000
+What happens to a four-pixel shift?
 
-00:02:04.000 --> 00:02:18.000
+00:02:23.000 --> 00:02:34.000
+One continuous position for both signals
+
+00:02:34.000 --> 00:02:48.000
 Sample depth and evaluate spatial phases
 
-00:02:18.000 --> 00:02:33.000
+00:02:48.000 --> 00:02:59.000
+A small shift can cross an occlusion boundary
+
+00:02:59.000 --> 00:03:11.000
+Which path receives the correction?
+
+00:03:11.000 --> 00:03:18.000
+The same position, even under occlusion
+
+00:03:18.000 --> 00:03:33.000
 Bring both controls into attention
 
-00:02:33.000 --> 00:02:45.000
+00:03:33.000 --> 00:03:45.000
 Guide the denoising process
 
-00:02:45.000 --> 00:02:53.000
+00:03:45.000 --> 00:03:53.000
 From the final latent to the edited image
 
-00:02:53.000 --> 00:03:00.000
+00:03:53.000 --> 00:04:00.000
 The edited image

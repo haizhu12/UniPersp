@@ -108,7 +108,7 @@ These rendered T-Edit scenes use objects from Google Scanned Objects. Within eac
 
 ## Framework
 
-[Watch the 3D method walkthrough (3 min)](https://haizhu12.github.io/UniPersp/#method-video) · [Download MP4](https://haizhu12.github.io/UniPersp/project/method.mp4?v=b19d3a57e2)
+[Watch the 3D method walkthrough (4 min)](https://haizhu12.github.io/UniPersp/#method-video) · [Download MP4](https://haizhu12.github.io/UniPersp/project/method.mp4?v=4cc9cb39ca)
 
 ![UniPersp maps a single geometric transform to depth projection and continuous token positions, with adaptive perspective correction](figures/unipersp.png)
 
