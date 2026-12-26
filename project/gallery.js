@@ -102,6 +102,21 @@ find("examples").addEventListener("keydown", event => {
 const methodVideo = find("method-reel");
 const methodToggle = find("method-toggle");
 
+const musicButton = find("method-sound");
+function updateMusicButton() {
+  const audible = !methodVideo.muted && methodVideo.volume > 0;
+  musicButton.setAttribute("aria-pressed", String(audible));
+  musicButton.querySelector("span").textContent = audible ? "Music on" : "Music off";
+}
+musicButton.addEventListener("click", () => {
+  const enable = methodVideo.muted || methodVideo.volume === 0;
+  if (enable && methodVideo.volume === 0) methodVideo.volume = 0.5;
+  methodVideo.muted = !enable;
+  updateMusicButton();
+});
+methodVideo.addEventListener("volumechange", updateMusicButton);
+updateMusicButton();
+
 function updateMethodToggle() {
   methodToggle.classList.toggle("is-playing", !methodVideo.paused);
   methodToggle.textContent = methodVideo.paused ? "Play" : "Pause";
