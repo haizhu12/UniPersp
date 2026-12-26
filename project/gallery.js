@@ -99,6 +99,39 @@ find("examples").addEventListener("keydown", event => {
   show(next);
 });
 
+const methodVideo = find("method-reel");
+const methodToggle = find("method-toggle");
+
+function updateMethodToggle() {
+  methodToggle.classList.toggle("is-playing", !methodVideo.paused);
+  methodToggle.textContent = methodVideo.paused ? "Play" : "Pause";
+}
+for (const event of ["play", "pause", "ended"]) {
+  methodVideo.addEventListener(event, updateMethodToggle);
+}
+updateMethodToggle();
+
+function playMethod() {
+  methodVideo.play().catch(updateMethodToggle);
+}
+methodToggle.addEventListener("click", () => {
+  if (methodVideo.paused) playMethod();
+  else methodVideo.pause();
+});
+
+// Start on first view so readers see the opening after browsing the gallery.
+// Disconnect on any play request to respect a later manual pause.
+if ("IntersectionObserver" in window && methodVideo.paused) {
+  methodVideo.autoplay = false;
+  const firstView = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.intersectionRatio >= 0.3)) return;
+    firstView.disconnect();
+    if (find("reel").paused && methodVideo.paused && !methodVideo.played.length) playMethod();
+  }, {threshold: 0.3});
+  methodVideo.addEventListener("play", () => firstView.disconnect(), {once:true});
+  firstView.observe(methodVideo);
+}
+
 const players = document.querySelectorAll("video");
 for (const video of players) {
   video.addEventListener("play", () => {
