@@ -134,17 +134,36 @@ methodToggle.addEventListener("click", () => {
   else methodVideo.pause();
 });
 
-// Start on first view so readers see the opening after browsing the gallery.
+// Start on first view with music. Some browsers only allow muted autoplay.
+async function autoplayMethod() {
+  if (!find("reel").paused || !methodVideo.paused || methodVideo.played.length) return;
+  try {
+    await methodVideo.play();
+  } catch (error) {
+    if (error.name !== "NotAllowedError" || methodVideo.muted) return;
+    methodVideo.muted = true;
+    updateMusicButton();
+    try {
+      await methodVideo.play();
+    } catch (retryError) {
+      // If autoplay is entirely disabled, keep sound on for a manual start.
+      if (retryError.name === "NotAllowedError") methodVideo.muted = false;
+      updateMusicButton();
+    }
+  }
+}
+
 // Disconnect on any play request to respect a later manual pause.
-if ("IntersectionObserver" in window && methodVideo.paused) {
-  methodVideo.autoplay = false;
+if ("IntersectionObserver" in window) {
   const firstView = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.intersectionRatio >= 0.3)) return;
     firstView.disconnect();
-    if (find("reel").paused && methodVideo.paused && !methodVideo.played.length) playMethod();
+    autoplayMethod();
   }, {threshold: 0.3});
   methodVideo.addEventListener("play", () => firstView.disconnect(), {once:true});
   firstView.observe(methodVideo);
+} else {
+  autoplayMethod();
 }
 
 const players = document.querySelectorAll("video");
