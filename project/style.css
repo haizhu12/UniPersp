@@ -79,7 +79,7 @@ video { aspect-ratio:16/9; background:var(--dark); border-radius:16px; box-shado
 #scenes { max-width:900px; font-size:16px; margin-top:16px }
 .method { padding:72px 0 }
 .lead { max-width:880px }
-.diagram { display:block; margin:38px auto 44px; max-width:940px; cursor:zoom-in }
+.diagram { display:block; margin:20px auto 44px; max-width:1020px; cursor:zoom-in }
 .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:36px }
 .steps div { border-top:1px solid var(--line); padding-top:18px }
 .steps span { color:var(--accent); font-weight:700; font-size:15px }
@@ -165,4 +165,24 @@ footer span { font-weight:400; color:var(--sub) }
 @media(prefers-reduced-motion:reduce) {
   :root { scroll-behavior:auto }
   * { transition:none }
+}
+
+.walkthrough { margin:36px 0 40px; scroll-margin-top:22px }
+.film-heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; margin-bottom:16px }
+.film-heading h3 { margin:0; font-size:clamp(22px,2.1vw,27px) }
+.film-heading a, .walkthrough summary { font-size:15px; font-weight:600 }
+.walkthrough .chapters { column-gap:22px; row-gap:6px; margin:14px 0 }
+.walkthrough p, .walkthrough ol { line-height:1.65; color:var(--sub) }
+.walkthrough p { margin-top:16px }
+.walkthrough details { margin-top:14px; border-bottom:1px solid var(--line); padding-bottom:22px }
+.walkthrough summary { color:var(--accent); cursor:pointer; width:fit-content }
+.walkthrough li { margin-top:14px; max-width:80ch }
+.walkthrough strong { display:block; color:var(--ink) }
+@media(max-width:650px) {
+  .walkthrough { margin:26px 0 30px }
+  .walkthrough .chapters { display:flex; gap:2px 14px; flex-wrap:wrap }
+  .walkthrough .chapters button { font-size:14px }
+  .walkthrough .chapters svg { display:none }
+  .walkthrough p, .walkthrough ol { font-size:15px }
+  .film-heading a { font-size:14px }
 }

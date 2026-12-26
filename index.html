@@ -90,8 +90,45 @@
     <section class="wrap method" id="method">
       <h2>How UniPersp works</h2>
       <p class="lead">Moving an object changes where it appears and can also change its apparent shape. UniPersp separates the requested translation and scale from local perspective changes. It applies the same map to depth and appearance.</p>
+      <div id="method-video" class="walkthrough">
+        <div class="film-heading">
+          <h3>3D method walkthrough</h3>
+          <a href="project/method.mp4" download>Download MP4 · 1080p</a>
+        </div>
+        <video id="method-reel" width="1920" height="1080" preload="metadata" playsinline controls poster="project/method-cover.jpg" aria-label="How UniPersp moves the abacus box, a silent 3D illustration with English captions" aria-describedby="method-note">
+          <source src="project/method.mp4" type="video/mp4">
+          <track kind="chapters" label="Method" srclang="en" src="project/method.vtt" default>
+          <a href="project/method.mp4">Download the method walkthrough</a>
+        </video>
+        <div class="chapters interactive" role="group" aria-label="Jump to a method chapter">
+          <button data-time="0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:00</span> Input</button>
+          <button data-time="25"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:25</span> Perspective</button>
+          <button data-time="46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:46</span> Visibility</button>
+          <button data-time="57"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:57</span> RoPE</button>
+          <button data-time="68"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>01:08</span> Denoising</button>
+        </div>
+        <p id="method-note">The 3D views illustrate the geometry. UniPersp works in the image plane. The source and final edit are from ObjMove-A sample 107.</p>
+        <details>
+          <summary>Video transcript</summary>
+          <ol>
+            <li><strong>00:00 · Move the abacus box to the right</strong>Start with one photograph, a mask and an instruction. Where should the box move, and how should its shape change?</li>
+            <li><strong>00:07 · Separate appearance from geometry</strong>Encoders turn the prompt into tokens and the image and mask into latents. The mask selects the object. The depth map describes the visible surfaces.</li>
+            <li><strong>00:16 · Set the position and size</strong>The global map T₀ scales the object about its bounding-box center and translates it. Scale controls image size. A separate depth change controls distance.</li>
+            <li><strong>00:25 · Keep only the local shape change</strong>Fit a plane to foreground depth to estimate the local slope. The slope and motion suggest a correction. Its strength depends on reliability. Remove translation and uniform scaling, then bound the remaining deformation.</li>
+            <li><strong>00:37 · One transform guides both paths</strong>Add the local residual to the global map. An unreliable fit can fall back to T₀. Use the inverse map for depth and the forward map for token positions.</li>
+            <li><strong>00:46 · Which surface is visible?</strong>At each target pixel, trace back to the source and read its depth. Compare the moved object with the background. The nearer surface is visible. The wrapper is closer, so it hides the lower left corner of the box.</li>
+            <li><strong>00:57 · Keep positions between grid points</strong>Map each selected token center to a continuous target position. For example, four pixels equal a quarter of a 16-pixel token stride. Sample depth and evaluate both rotary phases at that same position.</li>
+            <li><strong>01:08 · Guide the denoising process</strong>Pack the image, mask and noisy latents. Both controls guide attention. Only the first 20 steps update spatial phases for selected source and mask tokens. Depth guidance continues through all 40 steps. The VAE decodes the final latent.</li>
+            <li><strong>01:20 · The edited image</strong>The box moves to the right, partly behind the white wrapper. The same map guides where the object appears and how it interacts with the scene.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="film-heading">
+        <h3>Method overview</h3>
+        <a href="figures/unipersp.png">Full resolution ↗</a>
+      </div>
       <a class="diagram" href="figures/unipersp.png" aria-label="Open the full-resolution framework figure">
-        <img loading="lazy" width="2600" height="1797" src="figures/unipersp.png" alt="UniPersp fits a local depth model, corrects a shared geometric transform, and applies it to depth projection and continuous token positions.">
+        <img loading="lazy" width="3000" height="2000" src="figures/unipersp.png" alt="UniPersp fits a local depth model, corrects a shared geometric transform, and applies it to depth projection and continuous token positions.">
       </a>
       <div class="steps">
         <div><span>01</span><h3>Continuous positions</h3><p>A shared pixel-space transform maps token centers to continuous positions. A four-pixel shift corresponds to a quarter of a 16-pixel token stride.</p></div>

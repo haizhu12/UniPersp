@@ -19,7 +19,6 @@ const stage = find("stage");
 const wipe = find("wipe");
 const pair = find("pair");
 const slider = find("slider");
-const video = find("reel");
 let current = 0;
 let request = 0;
 
@@ -100,7 +99,17 @@ find("examples").addEventListener("keydown", event => {
   show(next);
 });
 
+const players = document.querySelectorAll("video");
+for (const video of players) {
+  video.addEventListener("play", () => {
+    for (const other of players) {
+      if (other !== video && !other.paused) other.pause();
+    }
+  });
+}
+
 for (const button of document.querySelectorAll("[data-time]")) {
+  const video = button.closest("section").querySelector("video");
   button.addEventListener("click", () => {
     video.currentTime = Number(button.dataset.time);
     video.play().catch(() => video.focus());
