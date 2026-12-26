@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniPersp · Single-Image Object Relocation</title>
+  <meta name="description" content="Compare 11 object relocation edits with their inputs. UniPersp uses one geometric transform for depth projection and token placement, with adaptive perspective correction.">
+  <meta property="og:title" content="UniPersp: Single-Image Object Relocation via Unified Geometry and Perspective Correction">
+  <meta property="og:description" content="Explore 11 interactive comparisons and a video walkthrough by Honggang Zhao, Yi-jun Yang, and Wei Zeng.">
+  <meta property="og:image" content="https://haizhu12.github.io/UniPersp/project/poster.jpg">
+  <meta property="og:url" content="https://haizhu12.github.io/UniPersp/">
+  <link rel="icon" type="image/svg+xml" href="project/mark.svg">
+  <link rel="stylesheet" href="project/style.css">
+  <script defer src="project/gallery.js"></script>
+</head>
+<body>
+  <a class="skip" href="#examples">Skip to examples</a>
+  <header>
+    <nav class="wrap" aria-label="Primary">
+      <a class="brand" href="./"><img src="project/mark.svg" alt="" width="32" height="32">UniPersp</a>
+      <a class="examples" href="#examples">Examples</a>
+      <a href="#video">Video</a>
+      <a href="#method">Method</a>
+      <a class="button code" href="https://github.com/haizhu12/UniPersp#readme"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39l-.01-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.88 2.33.68.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.66 7.66 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.88 3.74-3.66 3.94.29.25.54.74.54 1.49l-.01 2.19c0 .22.15.47.55.39A8 8 0 0 0 8 0Z"/></svg> GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro wrap">
+      <h1><span>UniPersp</span>: Single-Image Object Relocation<br> via Unified Geometry and Perspective Correction</h1>
+      <p class="authors">Honggang Zhao <i>·</i> Yi-jun Yang <i>·</i> Wei Zeng</p>
+      <p class="school">Xi’an Jiaotong University</p>
+    </section>
+    <section class="wrap" id="examples" aria-label="Interactive examples">
+      <div class="viewer">
+        <div class="stage" id="stage">
+          <figure class="source">
+            <img id="source" src="figures/078-frame-source.png" width="512" height="512" fetchpriority="high" alt="Source with the wooden frame on the left">
+            <figcaption>Source</figcaption>
+          </figure>
+          <figure class="output">
+            <img id="output" src="figures/078-frame-unipersp.png" width="512" height="512" fetchpriority="high" alt="UniPersp result with the wooden frame behind the toy">
+            <figcaption>UniPersp</figcaption>
+          </figure>
+          <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Percentage of the source image shown" hidden>
+          <div class="handle" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4m8-8 4 4-4 4"/></svg></div>
+        </div>
+        <div class="panel">
+          <div class="paging interactive">
+            <span class="counter"><b id="num">01</b> / 11</span>
+            <button id="prev" class="round" aria-label="Previous example"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            <button id="next" class="round" aria-label="Next example"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+          <div aria-live="polite" aria-atomic="true" class="caption">
+            <h2 id="action">Move the frame behind the toy</h2>
+            <p id="detail">The wooden frame crosses the table. The toy hides its lower right corner.</p>
+            <p class="meta" id="meta">ObjMove-A 078 <i>·</i> Scale 1.00×</p>
+          </div>
+          <div class="modes interactive" role="group" aria-label="Comparison mode">
+            <button aria-pressed="true" id="pair"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h8v16H2zM14 4h8v16h-8z"/></svg> Pair</button>
+            <button aria-pressed="false" id="slider"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5"/></svg> Slider</button>
+          </div>
+        </div>
+      </div>
+      <div class="film" id="film" role="group" aria-label="Choose an example"></div>
+      <p class="hint interactive" id="hint">Choose a thumbnail to compare the source and the edit. Switch to Slider to inspect the same region in both images.</p>
+      <noscript><p>See all 11 pairs in the <a href="https://github.com/haizhu12/UniPersp#qualitative-results">README gallery</a> or watch the video below.</p></noscript>
+    </section>
+    <section id="video" class="video">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Video walkthrough</h2>
+            <p>Eleven single-image edits shown side by side with their inputs.</p>
+          </div>
+          <a class="button download" href="project/unipersp.mp4" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> MP4 · 1080p</a>
+        </div>
+        <video id="reel" width="1920" height="1080" preload="none" playsinline controls poster="project/poster.jpg" aria-label="Silent comparison of 11 source images and UniPersp results" aria-describedby="scenes">
+          <source src="project/unipersp.mp4" type="video/mp4">
+          <track kind="chapters" label="Examples" srclang="en" src="project/chapters.vtt" default>
+          <a href="project/unipersp.mp4">Download the video</a>
+        </video>
+        <div class="chapters interactive" aria-label="Video scenes">
+          <button data-time="0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:00</span> Photographs</button>
+          <button data-time="24.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:24.5</span> Toy train</button>
+          <button data-time="31.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>00:31.5</span> Swing seat</button>
+        </div>
+        <p id="scenes">The first seven examples use photographs from <a href="https://huggingface.co/datasets/Andyx/ObjectMover-Benchmark">ObjMove-A</a>. The last four use rendered scenes from T-Edit. For each rendered scene, we repeat the same motion with and without a foreground obstacle. The corner marks highlight the object before and after each edit.</p>
+      </div>
+    </section>
+    <section class="wrap method" id="method">
+      <h2>How UniPersp works</h2>
+      <p class="lead">Moving an object changes where it appears and can also change its apparent shape. UniPersp separates the requested translation and scale from local perspective changes. It applies the same map to depth and appearance.</p>
+      <a class="diagram" href="figures/unipersp.png" aria-label="Open the full-resolution framework figure">
+        <img loading="lazy" width="2600" height="1797" src="figures/unipersp.png" alt="UniPersp fits a local depth model, corrects a shared geometric transform, and applies it to depth projection and continuous token positions.">
+      </a>
+      <div class="steps">
+        <div><span>01</span><h3>Continuous positions</h3><p>A shared pixel-space transform maps token centers to continuous positions. A four-pixel shift corresponds to a quarter of a 16-pixel token stride.</p></div>
+        <div><span>02</span><h3>Adaptive correction</h3><p>A local depth fit estimates the shape change. UniPersp removes translation and uniform scale from this correction and reduces its strength when the fit is unreliable.</p></div>
+        <div><span>03</span><h3>Coordinated control</h3><p>Depth projection determines which surfaces remain visible. Token positions guide appearance using the same geometry, so both controls agree on where the object moves.</p></div>
+      </div>
+      <div class="links">
+        <a class="button" href="https://github.com/haizhu12/UniPersp#quick-check"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39l-.01-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.88 2.33.68.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.95 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.66 7.66 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.88 3.74-3.66 3.94.29.25.54.74.54 1.49l-.01 2.19c0 .22.15.47.55.39A8 8 0 0 0 8 0Z"/></svg> Run the code</a>
+        <a href="https://github.com/haizhu12/UniPersp#validation">Validation and limitations <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="brand" href="./"><img src="project/mark.svg" alt="" width="32" height="32">UniPersp</a><span>Xi’an Jiaotong University</span><a href="https://github.com/haizhu12/UniPersp#readme">README <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></footer>
+</body>
+</html>

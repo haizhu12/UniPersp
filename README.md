@@ -1,59 +1,126 @@
-# UniPersp
+<h1 align="center">UniPersp</h1>
+<p align="center">
+  <strong>Single-Image Object Relocation via Unified Geometry and Perspective Correction</strong><br>
+  Honggang Zhao &nbsp;·&nbsp; Yi-jun Yang &nbsp;·&nbsp; Wei Zeng<br>
+  Xi’an Jiaotong University
+</p>
+<p align="center">
+  <a href="https://haizhu12.github.io/UniPersp/"><strong>Project page</strong></a> &nbsp;·&nbsp;
+  <a href="https://haizhu12.github.io/UniPersp/#video"><strong>Watch video</strong></a> &nbsp;·&nbsp;
+  <a href="#qualitative-results">11 examples</a> &nbsp;·&nbsp;
+  <a href="#framework">Method</a> &nbsp;·&nbsp;
+  <a href="#quick-check">Quick start</a> &nbsp;·&nbsp;
+  <a href="https://github.com/haizhu12/UniPersp/releases/tag/V1">V1 release</a>
+</p>
 
-**Single-image object relocation with unified geometry and adaptive perspective correction**
+<a href="https://haizhu12.github.io/UniPersp/#video">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="project/poster.jpg">
+    <img src="project/preview.webp" width="100%" alt="Eleven side-by-side comparisons of source images and UniPersp edits. Open the video walkthrough.">
+  </picture>
+</a>
+<p align="center">
+  <a href="https://haizhu12.github.io/UniPersp/#examples">Compare with the slider</a> &nbsp;·&nbsp;
+  <a href="https://haizhu12.github.io/UniPersp/project/unipersp.mp4">Open MP4 (1080p, 38.5 s)</a>
+</p>
 
-UniPersp moves a masked object in a photograph. A text instruction describes the edit, and numeric controls specify how far the object moves, how large it appears, and how its depth changes.
-
-[Results](#qualitative-results) · [Framework](#framework) · [Quick check](#quick-check) · [Installation](#installation) · [Model assets](#model-assets) · [Run an edit](#run-an-edit) · [Validation](#validation) · [Troubleshooting](#troubleshooting)
+UniPersp moves a masked object in a single image. You specify the displacement, scale, and depth change. UniPersp uses one geometric transform to guide both depth and appearance, and adjusts local perspective when the source depth supports it. The editor uses frozen weights.
 
 ## Qualitative results
 
+The video presents **11 individual image edits**. Each pair below shows the original 512 × 512 input and output files. Scale factors indicate the requested scale.
+
+### Relocation in photographs
+
 <table>
-  <thead>
-    <tr>
-      <th width="25%" align="center">Source</th>
-      <th width="25%" align="center">UniPersp</th>
-      <th width="25%" align="center">Source</th>
-      <th width="25%" align="center">UniPersp</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><img src="figures/078-frame-source.png" alt="Wooden frame on the left of a sunlit table, with a toy on the right"></td>
-      <td><img src="figures/078-frame-unipersp.png" alt="The frame has moved to the right and is partly hidden by the toy"></td>
-      <td><img src="figures/144-bust-source.png" alt="Dark bust partly hidden behind the left side of a white plant pot"></td>
-      <td><img src="figures/144-bust-unipersp.png" alt="The bust is larger and stands in front of the pot on the right"></td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center">Frame behind the toy · 1.00×</td>
-      <td colspan="2" align="center">Bust in front of the plant · 1.18×</td>
-    </tr>
-    <tr>
-      <td><img src="figures/090-tripod-source.png" alt="Flexible tripod on the left side of a yellow table"></td>
-      <td><img src="figures/090-tripod-unipersp.png" alt="The tripod appears larger on the right side of the table"></td>
-      <td><img src="figures/174-dish-source.png" alt="Small strawberry dish on the right of a red bottle"></td>
-      <td><img src="figures/174-dish-unipersp.png" alt="The dish appears smaller and is partly hidden to the left of the bottle"></td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center">Tripod moved right · 1.20×</td>
-      <td colspan="2" align="center">Dish behind the bottle · 0.68×</td>
-    </tr>
-  </tbody>
+  <tr><th width="25%">Source</th><th width="25%">UniPersp</th><th width="25%">Source</th><th width="25%">UniPersp</th></tr>
+  <tr>
+    <td><img src="figures/078-frame-source.png" alt="Wooden frame on the left of a sunlit table" width="100%"></td>
+    <td><img src="figures/078-frame-unipersp.png" alt="Frame partly hidden by the toy on the right" width="100%"></td>
+    <td><img src="figures/144-bust-source.png" alt="Bust behind the plant pot" width="100%"></td>
+    <td><img src="figures/144-bust-unipersp.png" alt="A larger bust in front of the pot" width="100%"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">Frame behind the toy · 1.00×</td>
+    <td colspan="2" align="center">Bust in front of the pot · 1.18×</td>
+  </tr>
+  <tr>
+    <td><img src="figures/090-tripod-source.png" alt="Tripod on the left of a yellow tabletop" width="100%"></td>
+    <td><img src="figures/090-tripod-unipersp.png" alt="A larger tripod to the right of the picture frame" width="100%"></td>
+    <td><img src="figures/174-dish-source.png" alt="Small dish to the right of a red bottle" width="100%"></td>
+    <td><img src="figures/174-dish-unipersp.png" alt="Dish partly hidden on the left of the bottle" width="100%"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">Tripod to the right · 1.20×</td>
+    <td colspan="2" align="center">Dish behind the bottle · 0.68×</td>
+  </tr>
 </table>
 
-These four examples come from [ObjMove-A](https://huggingface.co/datasets/Andyx/ObjectMover-Benchmark) (078, 144, 090, 174). Each pair shows the original photograph and the full model’s output at 512 × 512 pixels. Multipliers indicate the requested scale. All four edits used seed 123 and 40 sampling steps.
+These [ObjMove-A](https://huggingface.co/datasets/Andyx/ObjectMover-Benchmark) examples (078, 144, 090, 174) use seed 123 and 40 sampling steps.
+
+### Relocation at the original scale
+
+The top row shows the source photographs. The bottom row shows the UniPersp results. Look at the exposed pattern on the mat, the reflection on the table, and the overlap between the bottle and the can.
+
+<table>
+  <tr><th width="33%">Jar on a mat</th><th width="33%">Carton on a reflective table</th><th width="33%">Bottle in front of a can</th></tr>
+  <tr>
+    <td><img src="figures/111-jar-source.png" alt="Jar on the left of a printed mat" width="100%"></td>
+    <td><img src="figures/063-carton-source.png" alt="White carton to the left of a bottle" width="100%"></td>
+    <td><img src="figures/142-pump-source.png" alt="Pump bottle on the left of the counter" width="100%"></td>
+  </tr>
+  <tr>
+    <td><img src="figures/111-jar-unipersp.png" alt="Jar farther right on the mat" width="100%"></td>
+    <td><img src="figures/063-carton-unipersp.png" alt="Carton between a bottle and a glass" width="100%"></td>
+    <td><img src="figures/142-pump-unipersp.png" alt="Pump bottle in front of a can" width="100%"></td>
+  </tr>
+</table>
+
+From left to right, the examples are R111, R063, and R142 from ObjMove-A (seeds 789, 789, and 123). The requested scale is 1.00× throughout.
+
+### Matched scenes with and without occlusion
+
+<table>
+  <tr><th width="25%">Source</th><th width="25%">UniPersp</th><th width="25%">Source</th><th width="25%">UniPersp</th></tr>
+  <tr>
+    <td><img src="figures/061-train-source.png" alt="Small toy train at the back left" width="100%"></td>
+    <td><img src="figures/061-train-unipersp.png" alt="Larger toy train in the foreground" width="100%"></td>
+    <td><img src="figures/062-train-rail-source.png" alt="Train on the left and railing on the right" width="100%"></td>
+    <td><img src="figures/062-train-rail-unipersp.png" alt="Train partly hidden by the railing" width="100%"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">Train · Open view · 1.25×</td>
+    <td colspan="2" align="center">Train · Railing · 1.25×</td>
+  </tr>
+  <tr>
+    <td><img src="figures/041-seat-source.png" alt="Swing seat in the foreground" width="100%"></td>
+    <td><img src="figures/041-seat-unipersp.png" alt="Smaller swing seat farther back" width="100%"></td>
+    <td><img src="figures/042-seat-panel-source.png" alt="Swing seat and a foreground panel" width="100%"></td>
+    <td><img src="figures/042-seat-panel-unipersp.png" alt="Seat partly hidden by the panel" width="100%"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">Seat · Open view · 0.75×</td>
+    <td colspan="2" align="center">Seat · Panel · 0.75×</td>
+  </tr>
+</table>
+
+These rendered T-Edit scenes use objects from Google Scanned Objects. Within each row, the right-hand pair adds an obstacle while keeping the motion fixed. The toy train moves closer (T061 and T062, seed 123). The swing seat moves farther away (T041 and T042, seed 456). In both seat examples, the estimated local correction falls below the one-pixel threshold, so UniPersp uses the global transform.
 
 ## Framework
 
-![UniPersp architecture showing how a shared geometric transform guides depth projection and token placement, with reliability-guided perspective correction](figures/unipersp.png)
+![UniPersp maps a single geometric transform to depth projection and continuous token positions, with adaptive perspective correction](figures/unipersp.png)
 
-**Figure 1. UniPersp for single-image object relocation.** The input and output show ObjMove-A sample 107.
+1. **[Continuous positions](geometry.py#L190-L207).** A common pixel-space transform maps token centers to continuous positions. Even a shift smaller than one token stride changes the rotary phases.
+2. **[Adaptive perspective correction](geometry.py#L28-L128).** A local depth fit estimates the change in shape. UniPersp removes translation and uniform scale from the correction and attenuates it when the geometry is unreliable.
+3. **[Coordinated depth and appearance](inference.py#L40-L60).** Depth projection resolves visibility. Token positions guide appearance under the same transform.
 
 ## Quick check
 
+[Installation](#installation) · [Model assets](#model-assets) · [Run an edit](#run-an-edit) · [Validation](#validation) · [Troubleshooting](#troubleshooting)
+
 **[V1](https://github.com/haizhu12/UniPersp/releases/tag/V1)** provides single-image inference with frozen weights. It takes a 512 × 512 image and an aligned mask and writes one RGB PNG. You can provide metric depth or estimate it from the source. No target photograph, clean background plate, or additional training is required.
 
-Clone the tagged version. Run the examples in PowerShell from the checkout root. Use an account with access to the repository.
+Clone the tagged version. Run the examples in PowerShell from the checkout root. The project page and gallery are on the main branch.
 
 ```powershell
 git clone --branch V1 --depth 1 https://github.com/haizhu12/UniPersp.git
@@ -77,7 +144,7 @@ This small test uses a synthetic square with a known depth gradient. It exercise
 ```powershell
 @'
 import numpy as np
-from geometry import build_plan
+from geometry import build_plan, token_grid
 
 mask = np.zeros((512, 512), dtype=bool)
 mask[216:297, 216:297] = True
@@ -88,6 +155,8 @@ np.testing.assert_allclose(plan["matrix"], [[33/32, 0, 37], [0, 31/32, 8]], atol
 flat = build_plan(mask, np.full(mask.shape, 4.5), 45, 0, 0, 1)
 assert not flat["decision"]["enabled"]
 np.testing.assert_allclose(flat["matrix"], [[1, 0, 45], [0, 1, 0]], atol=1e-9)
+x, y = token_grid(flat)
+assert (x[16, 16].item(), y[16, 16].item()) == (16 + 45 / 16, 16)
 print("UniPersp geometry OK")
 '@ | & $py -
 ```
@@ -227,7 +296,7 @@ At least one of `--dx` and `--dy` must be nonzero. Fractional translations are s
 
 ## Validation
 
-The CPU check verifies the expected affine map on a sloped square and confirms that a flat depth map preserves the requested translation.
+The CPU check verifies the expected affine map on a sloped square and confirms that a flat depth map preserves the requested translation. A 45-pixel shift moves a token by exactly 2.8125 grid units.
 
 The V1 geometry port was also checked against the full research implementation on 18 real-image inputs. The affine maps, projected support, depth fields, token grids, and sampled embedding updates agreed for all 18 inputs. The correction was enabled for 6 cases and fell back to the global map for 12. These comparisons measure consistency between implementations. They do not measure image quality.
 
@@ -264,6 +333,7 @@ On an RTX 4090, the V1 command-line editor processed ObjMove-A sample 107 with a
 | [inference.py](inference.py) | Image and prompt conditioning, guided denoising, and decoding |
 | [requirements.txt](requirements.txt) | Python package requirements |
 | [figures/](figures/) | Paper overview and unmodified source and output images for the gallery |
+| [index.html](index.html) and [project/](project/) | Project page, interactive comparisons, and video |
 
 ## Acknowledgments
 
