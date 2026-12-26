@@ -103,13 +103,10 @@ const methodVideo = find("method-reel");
 const methodToggle = find("method-toggle");
 
 const musicButton = find("method-sound");
-let mutedForAutoplay = false;
 function updateMusicButton() {
   const audible = !methodVideo.muted && methodVideo.volume > 0;
-  if (!methodVideo.muted) mutedForAutoplay = false;
-  musicButton.setAttribute("aria-label", mutedForAutoplay ? "Unmute music" : "Background music");
   musicButton.setAttribute("aria-pressed", String(audible));
-  musicButton.querySelector("span").textContent = mutedForAutoplay ? "Unmute" : (audible ? "Music on" : "Music off");
+  musicButton.querySelector("span").textContent = audible ? "Music on" : "Music off";
 }
 musicButton.addEventListener("click", () => {
   const enable = methodVideo.muted || methodVideo.volume === 0;
@@ -137,25 +134,10 @@ methodToggle.addEventListener("click", () => {
   else methodVideo.pause();
 });
 
-// Try music first. If autoplay with sound is blocked, start the video muted.
-async function autoplayMethod() {
+// Only the listener changes the sound setting. Never mute to force autoplay.
+function autoplayMethod() {
   if (!find("reel").paused || !methodVideo.paused || methodVideo.played.length) return;
-  try {
-    await methodVideo.play();
-  } catch (error) {
-    if (error.name !== "NotAllowedError" || methodVideo.muted || !find("reel").paused) return;
-    mutedForAutoplay = true;
-    methodVideo.muted = true;
-    updateMusicButton();
-    try {
-      await methodVideo.play();
-    } catch (retryError) {
-      // If even muted autoplay is blocked, keep music on for manual playback.
-      if (retryError.name === "NotAllowedError" && mutedForAutoplay) methodVideo.muted = false;
-      updateMusicButton();
-      updateMethodToggle();
-    }
-  }
+  playMethod();
 }
 
 // Keep the first play request inside the user's Videos click when possible.
@@ -164,11 +146,11 @@ document.querySelector('nav a[href="#method-video"]').addEventListener("click", 
   autoplayMethod();
 });
 
-// Disconnect on any play request to respect a later manual pause.
+// A blocked request leaves the observer active for a later visit after interaction.
+// Once playback actually starts, never auto-resume over a manual pause.
 if ("IntersectionObserver" in window) {
   const firstView = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.intersectionRatio >= 0.3)) return;
-    firstView.disconnect();
     autoplayMethod();
   }, {threshold: 0.3});
   methodVideo.addEventListener("play", () => firstView.disconnect(), {once:true});
