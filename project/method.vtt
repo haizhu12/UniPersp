@@ -6,23 +6,44 @@ Move the abacus box to the right
 00:00:07.000 --> 00:00:16.000
 Separate appearance from geometry
 
-00:00:16.000 --> 00:00:25.000
+00:00:16.000 --> 00:00:29.000
+From image patches to latent features
+
+00:00:29.000 --> 00:00:38.000
 Set the position and size
 
-00:00:25.000 --> 00:00:37.000
+00:00:38.000 --> 00:00:53.000
+Why depth changes the projected motion
+
+00:00:53.000 --> 00:01:05.000
 Keep only the local shape change
 
-00:00:37.000 --> 00:00:46.000
+00:01:05.000 --> 00:01:20.000
+Adapt the correction to the depth fit
+
+00:01:20.000 --> 00:01:29.000
 One transform guides both paths
 
-00:00:46.000 --> 00:00:57.000
+00:01:29.000 --> 00:01:42.000
+Trace a target pixel back to the source
+
+00:01:42.000 --> 00:01:53.000
 Which surface is visible?
 
-00:00:57.000 --> 00:01:08.000
+00:01:53.000 --> 00:02:04.000
 Keep positions between grid points
 
-00:01:08.000 --> 00:01:20.000
+00:02:04.000 --> 00:02:18.000
+Sample depth and evaluate spatial phases
+
+00:02:18.000 --> 00:02:33.000
+Bring both controls into attention
+
+00:02:33.000 --> 00:02:45.000
 Guide the denoising process
 
-00:01:20.000 --> 00:01:27.000
+00:02:45.000 --> 00:02:53.000
+From the final latent to the edited image
+
+00:02:53.000 --> 00:03:00.000
 The edited image
