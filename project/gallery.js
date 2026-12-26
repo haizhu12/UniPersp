@@ -103,10 +103,13 @@ const methodVideo = find("method-reel");
 const methodToggle = find("method-toggle");
 
 const musicButton = find("method-sound");
+let mutedForAutoplay = false;
 function updateMusicButton() {
   const audible = !methodVideo.muted && methodVideo.volume > 0;
+  if (!methodVideo.muted) mutedForAutoplay = false;
+  musicButton.setAttribute("aria-label", mutedForAutoplay ? "Unmute music" : "Background music");
   musicButton.setAttribute("aria-pressed", String(audible));
-  musicButton.querySelector("span").textContent = audible ? "Music on" : "Music off";
+  musicButton.querySelector("span").textContent = mutedForAutoplay ? "Unmute" : (audible ? "Music on" : "Music off");
 }
 musicButton.addEventListener("click", () => {
   const enable = methodVideo.muted || methodVideo.volume === 0;
@@ -134,10 +137,25 @@ methodToggle.addEventListener("click", () => {
   else methodVideo.pause();
 });
 
-// If the browser blocks autoplay, leave music enabled for the Play button.
-function autoplayMethod() {
+// Try music first. If autoplay with sound is blocked, start the video muted.
+async function autoplayMethod() {
   if (!find("reel").paused || !methodVideo.paused || methodVideo.played.length) return;
-  playMethod();
+  try {
+    await methodVideo.play();
+  } catch (error) {
+    if (error.name !== "NotAllowedError" || methodVideo.muted || !find("reel").paused) return;
+    mutedForAutoplay = true;
+    methodVideo.muted = true;
+    updateMusicButton();
+    try {
+      await methodVideo.play();
+    } catch (retryError) {
+      // If even muted autoplay is blocked, keep music on for manual playback.
+      if (retryError.name === "NotAllowedError" && mutedForAutoplay) methodVideo.muted = false;
+      updateMusicButton();
+      updateMethodToggle();
+    }
+  }
 }
 
 // Keep the first play request inside the user's Videos click when possible.
