@@ -108,14 +108,18 @@ let started = false;
 
 function updateMusicButton() {
   const audible = !methodVideo.muted && methodVideo.volume > 0;
-  if (audible) waitingForSound = false;
-  // Before the first frame or while awaiting permission, offer an action.
-  // Never claim that music is playing before the browser has started it.
-  const offerMusic = waitingForSound || (!started && audible);
-  if (offerMusic) musicButton.removeAttribute("aria-pressed");
-  else musicButton.setAttribute("aria-pressed", String(audible));
-  musicButton.setAttribute("aria-label", offerMusic ? "Play music" : "Background music");
-  musicButton.querySelector("span").textContent = offerMusic ? "Play music" : (audible ? "Music on" : "Music off");
+  if (!methodVideo.muted || methodVideo.volume === 0) waitingForSound = false;
+  // Show the actual sound setting even before the video enters the viewport.
+  // Only offer a one-click unlock if the browser rejected audible playback.
+  if (waitingForSound) {
+    musicButton.removeAttribute("aria-pressed");
+    musicButton.title = "Your browser blocked audio autoplay. Click to hear the music.";
+  } else {
+    musicButton.setAttribute("aria-pressed", String(audible));
+    musicButton.removeAttribute("title");
+  }
+  musicButton.setAttribute("aria-label", waitingForSound ? "Play music" : "Background music");
+  musicButton.querySelector("span").textContent = waitingForSound ? "Play music" : (audible ? "Music on" : "Music off");
 }
 
 function enableMusic() {
@@ -125,9 +129,8 @@ function enableMusic() {
 }
 
 musicButton.addEventListener("click", () => {
-  if (!started || waitingForSound || methodVideo.muted || methodVideo.volume === 0) {
+  if (waitingForSound || methodVideo.muted || methodVideo.volume === 0) {
     enableMusic();
-    if (!started && methodVideo.paused) playMethod();
   } else {
     methodVideo.muted = true;
     updateMusicButton();
@@ -188,14 +191,18 @@ document.querySelector('nav a[href="#method-video"]').addEventListener("click", 
   else autoplayMethod();
 });
 
-// A blocked request leaves the observer active for a later visit after interaction.
-// Once playback actually starts, never auto-resume over a manual pause.
+// After a muted start, the viewer may interact with the gallery and return.
+// Retry sound only on re-entry and only while the video is still playing.
 if ("IntersectionObserver" in window) {
   const firstView = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.intersectionRatio >= 0.3)) return;
-    autoplayMethod();
+    if (waitingForSound && !methodVideo.paused && navigator.userActivation?.hasBeenActive) {
+      enableMusic();
+    } else if (!started) {
+      autoplayMethod();
+    }
+    if (started && !waitingForSound) firstView.disconnect();
   }, {threshold: 0.3});
-  methodVideo.addEventListener("play", () => firstView.disconnect(), {once:true});
   firstView.observe(methodVideo);
 } else {
   autoplayMethod();
