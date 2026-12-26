@@ -169,6 +169,7 @@ footer span { font-weight:400; color:var(--sub) }
 
 .video + .video { background:white; padding-bottom:0 }
 .method > .film-heading { margin-top:34px }
+#method-video > .walkthrough { margin-inline:auto }
 .walkthrough .film-heading { align-items:center; margin-bottom:24px }
 .method-actions { display:flex; align-items:center; gap:18px }
 #method-toggle { min-width:104px; padding:9px 14px; font-size:15px }
