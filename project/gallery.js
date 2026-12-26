@@ -102,110 +102,61 @@ find("examples").addEventListener("keydown", event => {
 const methodVideo = find("method-reel");
 const methodToggle = find("method-toggle");
 
-const musicButton = find("method-sound");
-let waitingForSound = false;
-let started = false;
-
-function updateMusicButton() {
-  const audible = !methodVideo.muted && methodVideo.volume > 0;
-  if (!methodVideo.muted || methodVideo.volume === 0) waitingForSound = false;
-  // Show the actual sound setting even before the video enters the viewport.
-  // Only offer a one-click unlock if the browser rejected audible playback.
-  if (waitingForSound) {
-    musicButton.removeAttribute("aria-pressed");
-    musicButton.title = "Your browser blocked audio autoplay. Click to hear the music.";
-  } else {
-    musicButton.setAttribute("aria-pressed", String(audible));
-    musicButton.removeAttribute("title");
-  }
-  musicButton.setAttribute("aria-label", waitingForSound ? "Play music" : "Background music");
-  musicButton.querySelector("span").textContent = waitingForSound ? "Play music" : (audible ? "Music on" : "Music off");
-}
-
-function enableMusic() {
-  if (methodVideo.volume === 0) methodVideo.volume = 0.5;
-  methodVideo.muted = false;
-  updateMusicButton();
-}
-
-musicButton.addEventListener("click", () => {
-  if (waitingForSound || methodVideo.muted || methodVideo.volume === 0) {
-    enableMusic();
-  } else {
-    methodVideo.muted = true;
-    updateMusicButton();
-  }
-});
-methodVideo.addEventListener("playing", () => {
-  started = true;
-  updateMusicButton();
-});
-methodVideo.addEventListener("volumechange", updateMusicButton);
-updateMusicButton();
+const methodStart = find("method-start");
+let methodStarted = false;
 
 function updateMethodToggle() {
   methodToggle.classList.toggle("is-playing", !methodVideo.paused);
   methodToggle.textContent = methodVideo.paused ? "Play" : "Pause";
+  if (!methodVideo.paused) {
+    methodStarted = true;
+    methodStart.hidden = true;
+  }
 }
 for (const event of ["play", "pause", "ended"]) {
   methodVideo.addEventListener(event, updateMethodToggle);
 }
 updateMethodToggle();
 
-function playMethod() {
-  methodVideo.play().catch(updateMethodToggle);
-}
-methodToggle.addEventListener("click", () => {
-  if (methodVideo.paused) {
-    if (waitingForSound) enableMusic();
-    playMethod();
-  } else {
-    methodVideo.pause();
-  }
-});
-
-// First try the requested soundtrack. A browser policy may require a user
-// gesture for audio, but the animation can still start without one.
-async function autoplayMethod() {
-  if (!find("reel").paused || !methodVideo.paused || started || methodVideo.played.length) return;
+// The MP4 carries the soundtrack. Never retry playback with the sound disabled.
+async function playMethod() {
   try {
     await methodVideo.play();
   } catch (error) {
-    if (error.name !== "NotAllowedError" || methodVideo.muted || !find("reel").paused) return;
-    waitingForSound = true;
-    methodVideo.muted = true;
-    updateMusicButton();
-    try {
-      await methodVideo.play();
-    } catch (retryError) {
-      if (retryError.name === "NotAllowedError" && waitingForSound) enableMusic();
-      updateMethodToggle();
-    }
+    if (error.name === "NotAllowedError" && methodVideo.paused) methodStart.hidden = false;
+    updateMethodToggle();
   }
 }
 
-// Keep the first play request inside the user's Videos click when possible.
-document.querySelector('nav a[href="#method-video"]').addEventListener("click", event => {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  if (waitingForSound && !methodVideo.paused) enableMusic();
-  else autoplayMethod();
+methodStart.addEventListener("click", () => {
+  methodVideo.muted = false;
+  if (methodVideo.volume === 0) methodVideo.volume = 0.5;
+  playMethod();
+});
+methodToggle.addEventListener("click", () => {
+  if (methodVideo.paused) playMethod();
+  else methodVideo.pause();
 });
 
-// After a muted start, the viewer may interact with the gallery and return.
-// Retry sound only on re-entry and only while the video is still playing.
+function startOnFirstView() {
+  if (methodStarted || !methodVideo.paused || !find("reel").paused) return;
+  playMethod();
+}
+
+// A Videos click can start audible playback directly, even before scrolling ends.
+document.querySelector('nav a[href="#method-video"]').addEventListener("click", event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  startOnFirstView();
+});
+
 if ("IntersectionObserver" in window) {
   const firstView = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.intersectionRatio >= 0.3)) return;
-    if (waitingForSound && !methodVideo.paused && navigator.userActivation?.hasBeenActive) {
-      enableMusic();
-    } else if (!started) {
-      autoplayMethod();
-    }
-    if (started && !waitingForSound) firstView.disconnect();
+    if (entries.some(entry => entry.intersectionRatio >= 0.3)) startOnFirstView();
   }, {threshold: 0.3});
+  methodVideo.addEventListener("play", () => firstView.disconnect(), {once:true});
   firstView.observe(methodVideo);
 } else {
-  autoplayMethod();
+  startOnFirstView();
 }
 
 const players = document.querySelectorAll("video");

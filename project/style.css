@@ -172,10 +172,15 @@ footer span { font-weight:400; color:var(--sub) }
 #method-video > .walkthrough { margin-inline:auto }
 .walkthrough .film-heading { align-items:center; margin-bottom:24px }
 .method-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
-#method-sound { min-width:125px; font-weight:600; color:var(--accent); background:white; border:1px solid #b9d6d2; font-size:15px; padding:8px 12px; border-radius:100px }
-#method-sound[aria-pressed="true"] { color:white; background:var(--accent); border-color:var(--accent) }
-#method-sound[aria-pressed="false"] .waves, #method-sound:not([aria-pressed="false"]) .cross { display:none }
-#method-sound:hover { border-color:var(--accent) }
+.method-player { position:relative }
+#method-start {
+  position:absolute; top:62%; left:50%; transform:translate(-50%,-50%);
+  color:var(--dark); background:var(--mint); font-weight:600; white-space:nowrap;
+  border-radius:100px; padding:12px 20px; box-shadow:0 4px 20px #061c2699;
+}
+#method-start[hidden] { display:none }
+#method-start:hover { background:white }
+#method-start::before { content:""; border-left:10px solid; border-top:7px solid transparent; border-bottom:7px solid transparent }
 #method-toggle { min-width:104px; padding:9px 14px; font-size:15px }
 #method-toggle::before { content:""; border-left:11px solid; border-top:7px solid transparent; border-bottom:7px solid transparent }
 #method-toggle.is-playing::before { width:5px; height:14px; border:0; border-inline:4px solid }
@@ -192,8 +197,8 @@ footer span { font-weight:400; color:var(--sub) }
 @media(max-width:650px) {
   .walkthrough .film-heading { gap:16px; margin-bottom:18px }
   .method-actions { gap:8px }
-  #method-sound, #method-toggle { font-size:14px; gap:5px; padding-inline:9px; min-width:90px }
-  #method-sound { min-width:110px }
+  #method-toggle { font-size:14px; gap:5px; padding-inline:9px; min-width:90px }
+  #method-start { font-size:13px; padding:9px 14px; top:57% }
   .method-actions a span { display:none }
   .walkthrough .chapters { display:flex; gap:2px 14px; flex-wrap:wrap }
   .walkthrough .chapters button { font-size:14px }
