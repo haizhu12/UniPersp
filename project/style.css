@@ -174,7 +174,7 @@ footer span { font-weight:400; color:var(--sub) }
 .method-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
 #method-sound { min-width:125px; font-weight:600; color:var(--accent); background:white; border:1px solid #b9d6d2; font-size:15px; padding:8px 12px; border-radius:100px }
 #method-sound[aria-pressed="true"] { color:white; background:var(--accent); border-color:var(--accent) }
-#method-sound[aria-pressed="false"] .waves, #method-sound[aria-pressed="true"] .cross { display:none }
+#method-sound[aria-pressed="false"] .waves, #method-sound:not([aria-pressed="false"]) .cross { display:none }
 #method-sound:hover { border-color:var(--accent) }
 #method-toggle { min-width:104px; padding:9px 14px; font-size:15px }
 #method-toggle::before { content:""; border-left:11px solid; border-top:7px solid transparent; border-bottom:7px solid transparent }

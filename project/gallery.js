@@ -103,15 +103,38 @@ const methodVideo = find("method-reel");
 const methodToggle = find("method-toggle");
 
 const musicButton = find("method-sound");
+let waitingForSound = false;
+let started = false;
+
 function updateMusicButton() {
   const audible = !methodVideo.muted && methodVideo.volume > 0;
-  musicButton.setAttribute("aria-pressed", String(audible));
-  musicButton.querySelector("span").textContent = audible ? "Music on" : "Music off";
+  if (audible) waitingForSound = false;
+  // Before the first frame or while awaiting permission, offer an action.
+  // Never claim that music is playing before the browser has started it.
+  const offerMusic = waitingForSound || (!started && audible);
+  if (offerMusic) musicButton.removeAttribute("aria-pressed");
+  else musicButton.setAttribute("aria-pressed", String(audible));
+  musicButton.setAttribute("aria-label", offerMusic ? "Play music" : "Background music");
+  musicButton.querySelector("span").textContent = offerMusic ? "Play music" : (audible ? "Music on" : "Music off");
 }
+
+function enableMusic() {
+  if (methodVideo.volume === 0) methodVideo.volume = 0.5;
+  methodVideo.muted = false;
+  updateMusicButton();
+}
+
 musicButton.addEventListener("click", () => {
-  const enable = methodVideo.muted || methodVideo.volume === 0;
-  if (enable && methodVideo.volume === 0) methodVideo.volume = 0.5;
-  methodVideo.muted = !enable;
+  if (!started || waitingForSound || methodVideo.muted || methodVideo.volume === 0) {
+    enableMusic();
+    if (!started && methodVideo.paused) playMethod();
+  } else {
+    methodVideo.muted = true;
+    updateMusicButton();
+  }
+});
+methodVideo.addEventListener("playing", () => {
+  started = true;
   updateMusicButton();
 });
 methodVideo.addEventListener("volumechange", updateMusicButton);
@@ -130,20 +153,39 @@ function playMethod() {
   methodVideo.play().catch(updateMethodToggle);
 }
 methodToggle.addEventListener("click", () => {
-  if (methodVideo.paused) playMethod();
-  else methodVideo.pause();
+  if (methodVideo.paused) {
+    if (waitingForSound) enableMusic();
+    playMethod();
+  } else {
+    methodVideo.pause();
+  }
 });
 
-// Only the listener changes the sound setting. Never mute to force autoplay.
-function autoplayMethod() {
-  if (!find("reel").paused || !methodVideo.paused || methodVideo.played.length) return;
-  playMethod();
+// First try the requested soundtrack. A browser policy may require a user
+// gesture for audio, but the animation can still start without one.
+async function autoplayMethod() {
+  if (!find("reel").paused || !methodVideo.paused || started || methodVideo.played.length) return;
+  try {
+    await methodVideo.play();
+  } catch (error) {
+    if (error.name !== "NotAllowedError" || methodVideo.muted || !find("reel").paused) return;
+    waitingForSound = true;
+    methodVideo.muted = true;
+    updateMusicButton();
+    try {
+      await methodVideo.play();
+    } catch (retryError) {
+      if (retryError.name === "NotAllowedError" && waitingForSound) enableMusic();
+      updateMethodToggle();
+    }
+  }
 }
 
 // Keep the first play request inside the user's Videos click when possible.
 document.querySelector('nav a[href="#method-video"]').addEventListener("click", event => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  autoplayMethod();
+  if (waitingForSound && !methodVideo.paused) enableMusic();
+  else autoplayMethod();
 });
 
 // A blocked request leaves the observer active for a later visit after interaction.
